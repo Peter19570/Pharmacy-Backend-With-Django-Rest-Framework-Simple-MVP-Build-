@@ -9,7 +9,7 @@ from .models import Sale
 
 
 class SaleListView(generics.ListCreateAPIView):
-    queryset = Sale.objects.filter(deleted_at__isnull=True).prefetch_related("items")
+    queryset = Sale.objects.prefetch_related("items").filter(deleted_at__isnull=True)
     serializer_class = SaleSerializer
     pagination_class = SalePagination
     filter_backends = [filters.OrderingFilter, DjangoFilterBackend]
@@ -24,12 +24,12 @@ class SaleListView(generics.ListCreateAPIView):
 
 
 class SaleDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Sale.objects.filter(deleted_at__isnull=True).prefetch_related("items")
+    queryset = Sale.objects.prefetch_related("items").filter(deleted_at__isnull=True)
     serializer_class = SaleDetailSerializer
     permission_classes = [IsSalesPerson, IsAdmin]
     lookup_field = "transaction_code"
 
-    def perform_destroy(self, instance):
+    def perform_destroy(self, instance): 
         instance.deleted_at = timezone.now()
         instance.save()
 
